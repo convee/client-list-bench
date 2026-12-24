@@ -4,8 +4,9 @@ import { dedupeList, splitLines } from "./dedupe.js";
 import { compareLists } from "./compare.js";
 import { compareCsvColumns } from "./csv-diff.js";
 import { drawSecretSanta, splitRandomTeams } from "./randomizer.js";
+import { cleanAndSortList, type SortOrder } from "./clean-sort.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 const HELP_TEXT = `client-list-bench v${VERSION} — Zero-dependency offline list utilities (powered by https://listvaro.com)
 
@@ -48,6 +49,18 @@ COMMANDS:
     --mutual-exclude "A:B"        Forbid A <-> B pair (repeatable)
     --ignore-case                 Case-insensitive exclusion matching
     --json                        Output assignments as JSON
+
+  clean [file]                    Clean, optionally dedupe, and alphabetize a text list (alias: alphabetize)
+    --desc                        Sort in reverse alphabetical order (Z -> A)
+    --no-sort                     Clean without changing item order
+    --case-sensitive              Case-sensitive sorting and deduplication
+    --no-natural                  Disable natural numeric sorting (Item 10 before Item 2)
+    --dedupe                      Remove duplicate items after cleaning
+    --strip-bullets               Strip leading bullets or numbering ("- ", "* ", "1. ")
+    --collapse-whitespace         Collapse repeated internal spaces/tabs into one space
+    --no-trim                     Keep leading/trailing whitespace
+    --keep-empty                  Keep empty lines
+    --json                        Output structured JSON with cleaning stats
 
 GLOBAL OPTIONS:
   -h, --help                      Show this help message
@@ -368,6 +381,63 @@ export function runCli(argv: string[]): { exitCode: number; stdout: string; stde
 
         const out = assignments.map((a) => `${a.giver} -> ${a.receiver}`).join("\n");
         return { exitCode: 0, stdout: out + "\n", stderr: "" };
+      }
+
+      case "clean":
+      case "alphabetize": {
+        let file: string | undefined;
+        let order: SortOrder = "asc";
+        let caseSensitive = false;
+        let natural = true;
+        let dedupe = false;
+        let stripBullets = false;
+        let collapseWhitespace = false;
+        let trim = true;
+        let ignoreEmpty = true;
+        let asJson = false;
+
+        for (const arg of args) {
+          if (arg === "--desc") order = "desc";
+          else if (arg === "--no-sort") order = "none";
+          else if (arg === "--case-sensitive") caseSensitive = true;
+          else if (arg === "--no-natural") natural = false;
+          else if (arg === "--dedupe") dedupe = true;
+          else if (arg === "--strip-bullets") stripBullets = true;
+          else if (arg === "--collapse-whitespace") collapseWhitespace = true;
+          else if (arg === "--no-trim") trim = false;
+          else if (arg === "--keep-empty") ignoreEmpty = false;
+          else if (arg === "--json") asJson = true;
+          else if (arg.startsWith("-") && arg !== "-") {
+            throw new Error(`Unknown option: ${arg}`);
+          } else if (file === undefined) {
+            file = arg;
+          } else {
+            throw new Error(`Unexpected extra argument: ${arg}`);
+          }
+        }
+
+        const lines = splitLines(readTextInput(file));
+        const result = cleanAndSortList(lines, {
+          order,
+          caseSensitive,
+          natural,
+          dedupe,
+          stripBullets,
+          collapseWhitespace,
+          trim,
+          ignoreEmpty
+        });
+
+        if (asJson) {
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify(result, null, 2) + "\n",
+            stderr: ""
+          };
+        }
+
+        const out = result.items.join("\n");
+        return { exitCode: 0, stdout: out.length > 0 ? out + "\n" : "", stderr: "" };
       }
 
       default:

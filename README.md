@@ -12,19 +12,19 @@
 
 ## 1. Real Benchmarks (10k / 100k / 500k Rows)
 
-Measured on **Node.js v22.24.0** (`linux x64`, AMD EPYC-Genoa, 2 vCPU, 3.8 GB RAM) via `node --expose-gc bench/run-bench.mjs --runs 3` (1 warmup + median of 3 runs; `compareLists` and `compareCsvColumns` process **2 × N rows** per run):
+Measured on **Node.js v24.22.3** (`darwin arm64`, Apple M4, 10 cores, 32 GB RAM) via `node --expose-gc bench/run-bench.mjs --runs 3` (1 warmup + median of 3 runs; `compareLists` and `compareCsvColumns` process **2 × N rows** per run):
 
 | Dataset Size | `dedupeList` (case-insensitive) | `compareLists` (A vs B) | `compareCsvColumns` (RFC 4180 A vs B) | `shuffleCsprng` (Fisher-Yates) |
 |---:|---:|---:|---:|---:|
-| **10k rows** | 26.0 ms (3.4 MB Δ) | 80.2 ms (7.7 MB Δ) | 145.0 ms (5.5 MB Δ) | 3.7 ms (0.1 MB Δ) |
-| **100k rows** | 81.7 ms (23.7 MB Δ) | 257.6 ms (24.8 MB Δ) | 805.4 ms (25.0 MB Δ) | 6.0 ms (0.8 MB Δ) |
-| **500k rows** | 652.3 ms (51.5 MB Δ) | 1145.6 ms (71.1 MB Δ) | 4600.9 ms (123.9 MB Δ) | 99.1 ms (3.9 MB Δ) |
+| **10k rows** | 1.8 ms (3.5 MB Δ) | 2.6 ms (8.4 MB Δ) | 11.0 ms (5.6 MB Δ) | 0.6 ms (0.2 MB Δ) |
+| **100k rows** | 10.9 ms (23.8 MB Δ) | 22.2 ms (77.3 MB Δ) | 106.5 ms (64.4 MB Δ) | 3.0 ms (0.8 MB Δ) |
+| **500k rows** | 84.9 ms (37.5 MB Δ) | 210.6 ms (59.7 MB Δ) | 821.9 ms (215.4 MB Δ) | 16.3 ms (3.9 MB Δ) |
 
 *Key takeaways:*
-- Deduplicating **500,000 email rows** with trimming, case-folding, order preservation, and frequency counting finishes in **652.3 ms** (~766k rows/s).
-- Comparing **1,000,000 total SKU rows** (500k vs 500k) across intersection, A-only, B-only, union, and symmetric difference finishes in **1.15 s**.
-- Streaming and diffing **1,000,000 RFC 4180 CSV rows** with quoted commas and escaped quotes finishes in **4.60 s** without materializing non-target columns.
-- Cryptographically shuffling **500,000 elements** with rejection-sampled `crypto.getRandomValues` takes **99.1 ms** and **3.9 MB** heap delta.
+- Deduplicating **500,000 email rows** with trimming, case-folding, order preservation, and frequency counting finishes in **84.9 ms** (~5.89M rows/s).
+- Comparing **1,000,000 total SKU rows** (500k vs 500k) across intersection, A-only, B-only, union, and symmetric difference finishes in **210.6 ms**.
+- Streaming and diffing **1,000,000 RFC 4180 CSV rows** with quoted commas and escaped quotes finishes in **821.9 ms** without materializing non-target columns.
+- Cryptographically shuffling **500,000 elements** with rejection-sampled `crypto.getRandomValues` takes **16.3 ms** and **3.9 MB** heap delta.
 
 ---
 
@@ -36,7 +36,7 @@ Measured on **Node.js v22.24.0** (`linux x64`, AMD EPYC-Genoa, 2 vCPU, 3.8 GB RA
 | **Login / Paywall** | None (MIT open source) | None (free, no sign-up) | Often gated or rate-limited | Paid license / desktop install |
 | **RFC 4180 multiline CSV quotes** | Strict state-machine streaming parser | Supported in browser utilities | Frequently breaks on naive `split(",")` | Locale-dependent delimiter quirks |
 | **Randomization entropy** | Rejection-sampled Web Crypto CSPRNG | Browser `crypto.getRandomValues` | Opaque server PRNG / `Math.random()` | Non-cryptographic `RAND()` |
-| **500k-row diff ergonomics** | ~1.15 s CLI / CI automation | Instant paste & copy for daily lists | Upload timeouts / file size caps | UI freezes & volatile recalculation |
+| **500k-row diff ergonomics** | ~211 ms CLI / CI automation | Instant paste & copy for daily lists | Upload timeouts / file size caps | UI freezes & volatile recalculation |
 | **Best suited for** | Pipelines, scripts, Node/TS apps, audits | One-click browser workflows without setup | Rarely advisable for PII/emails | Ad-hoc financial spreadsheets |
 
 ---
@@ -96,6 +96,18 @@ Union:          3
 Jaccard:        33.33%
 ```
 
+#### Clean, strip bullets, and naturally alphabetize a text list
+
+```bash
+printf -- "-  Task 10\n1. task 2\n* Task 1\n- task 2\n" | node dist/cli.js clean - --strip-bullets --dedupe
+```
+
+```text
+Task 1
+task 2
+Task 10
+```
+
 #### Split balanced random teams & draw constrained Secret Santa pairs
 
 ```bash
@@ -121,7 +133,8 @@ import {
   compareCsvColumns,
   shuffleCsprng,
   splitRandomTeams,
-  drawSecretSanta
+  drawSecretSanta,
+  cleanAndSortList
 } from "client-list-bench";
 
 const deduped = dedupeList(["Alice@test.com", "bob@test.com", "alice@test.com"], {
@@ -135,6 +148,12 @@ const csvDiff = compareCsvColumns(csvA, csvB, {
   columnA: "email",
   caseSensitive: false
 });
+
+const cleaned = cleanAndSortList(["- Task 10", "1. task 2", "* Task 1"], {
+  stripBullets: true,
+  dedupe: true
+});
+// cleaned.items -> ["Task 1", "task 2", "Task 10"]
 
 const teams = splitRandomTeams(["A", "B", "C", "D", "E"], { teamCount: 2 });
 const santa = drawSecretSanta(["Alice", "Bob", "Carol", "Dave"], {
@@ -152,11 +171,11 @@ Need to clean or compare a list right now without opening a terminal? Every core
 |---|---|---|
 | `src/dedupe.ts` (`dedupeList`) | Order-preserving dedupe, trim, case-folding, duplicate frequency map | [Remove Duplicates](https://listvaro.com/remove-duplicates) |
 | `src/compare.ts` (`compareLists`) | Intersection, A-only, B-only, union, symmetric diff, Jaccard similarity | [Compare Two Lists](https://listvaro.com/compare-two-lists) |
-| `src/csv-diff.ts` (`parseCsvRfc4180`, `compareCsvColumns`) | Strict RFC 4180 streaming CSV parser & column-level email/SKU diff | [Compare Two Lists](https://listvaro.com/compare-two-lists) · [List to Comma Separated](https://listvaro.com/list-to-comma-separated) |
+| `src/csv-diff.ts` (`parseCsv` / `parseCsvRfc4180`, `compareCsvColumns`) | Strict RFC 4180 streaming CSV parser & column-level email/SKU diff | [Compare Two Lists](https://listvaro.com/compare-two-lists) · [List to Comma Separated](https://listvaro.com/list-to-comma-separated) |
+| `src/clean-sort.ts` (`cleanAndSortList`) | Bullet/number stripping, whitespace cleanup, dedupe, and natural A–Z/Z–A sorting | [Alphabetize List](https://listvaro.com/alphabetize-list) · [Number List](https://listvaro.com/number-list) · [Line Counter](https://listvaro.com/line-counter) |
 | `src/randomizer.ts` (`shuffleCsprng`) | Unbiased Fisher-Yates shuffle via `crypto.getRandomValues` | [List Randomizer](https://listvaro.com/list-randomizer) |
-| `src/randomizer.ts` (`splitRandomTeams`) | Balanced CSPRNG team assignment by team count or max size | [Random Team Generator](https://listvaro.com/random-team-generator) · [Random Pair Generator](https://listvaro.com/random-pair-generator) |
+| `src/randomizer.ts` (`splitIntoTeams` / `splitRandomTeams`) | Balanced CSPRNG team assignment by team count or max size | [Random Team Generator](https://listvaro.com/random-team-generator) · [Random Pair Generator](https://listvaro.com/random-pair-generator) |
 | `src/randomizer.ts` (`drawSecretSanta`) | Derangement solver (no self-draws) with directed & mutual exclusions | [Secret Santa Generator](https://listvaro.com/secret-santa-generator) |
-| Additional list utilities | Sorting, numbering, and line counting in browser memory | [Alphabetize List](https://listvaro.com/alphabetize-list) · [Number List](https://listvaro.com/number-list) · [Line Counter](https://listvaro.com/line-counter) |
 
 ---
 

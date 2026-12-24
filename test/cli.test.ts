@@ -17,7 +17,7 @@ describe("CLI commands", () => {
 
   it("prints help and version", () => {
     expect(runCli(["--help"]).exitCode).toBe(0);
-    expect(runCli(["--version"]).stdout.trim()).toBe("1.0.0");
+    expect(runCli(["--version"]).stdout.trim()).toBe("1.1.0");
   });
 
   it("runs dedupe with --ignore-case and --counts", () => {
@@ -85,5 +85,20 @@ describe("CLI commands", () => {
           (pair.giver === "Bob" && pair.receiver === "Alice")
       ).toBe(false);
     }
+  });
+
+  it("runs clean / alphabetize command with bullet stripping and deduplication", () => {
+    const file = join(workDir, "raw.txt");
+    writeFileSync(file, "-  Task 10\n1. task 2\n* Task 1\n- task 2\n\n");
+
+    const res = runCli(["clean", file, "--strip-bullets", "--dedupe"]);
+    expect(res.exitCode).toBe(0);
+    expect(res.stdout).toBe("Task 1\ntask 2\nTask 10\n");
+
+    const descRes = runCli(["alphabetize", file, "--strip-bullets", "--dedupe", "--desc", "--json"]);
+    expect(descRes.exitCode).toBe(0);
+    const parsed = JSON.parse(descRes.stdout) as { items: string[]; duplicatesRemoved: number };
+    expect(parsed.items).toEqual(["Task 10", "task 2", "Task 1"]);
+    expect(parsed.duplicatesRemoved).toBe(1);
   });
 });

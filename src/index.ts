@@ -16,6 +16,7 @@ export {
 export {
   iterateCsvRfc4180,
   parseCsvRfc4180,
+  parseCsvRfc4180 as parseCsv,
   compareCsvColumns,
   CsvParseError,
   type ParseCsvOptions,
@@ -26,6 +27,7 @@ export {
 export {
   shuffleCsprng,
   splitRandomTeams,
+  splitRandomTeams as splitIntoTeams,
   drawSecretSanta,
   SecretSantaConstraintError,
   type SplitTeamsOptions,
@@ -34,3 +36,10 @@ export {
   type SecretSantaOptions,
   type SecretSantaAssignment
 } from "./randomizer.js";
+
+export {
+  cleanAndSortList,
+  type CleanAndSortOptions,
+  type CleanAndSortResult,
+  type SortOrder
+} from "./clean-sort.js";
