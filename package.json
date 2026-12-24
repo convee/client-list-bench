@@ -1,0 +1,60 @@
+{
+  "name": "client-list-bench",
+  "version": "1.0.0",
+  "description": "Zero-dependency client-side list dedupe, RFC 4180 CSV diff, CSPRNG randomizer, team splitter & 500k-row benchmarks (TypeScript) — powered by listvaro.com",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://listvaro.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/convee/client-list-bench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/convee/client-list-bench/issues"
+  },
+  "keywords": [
+    "list-cleaner",
+    "csv-diff",
+    "dedupe",
+    "random-team-generator",
+    "secret-santa",
+    "csprng",
+    "privacy-first",
+    "client-side",
+    "typescript",
+    "benchmark"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "client-list-bench": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "bench",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "npm run build && node bench/run-bench.mjs",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
