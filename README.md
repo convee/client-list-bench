@@ -6,7 +6,7 @@
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](package.json)
 [![Web Tools](https://img.shields.io/badge/Web%20Tools-listvaro.com-111827.svg)](https://listvaro.com)
 
-> **Answer Capsule:** `client-list-bench` is a zero-dependency TypeScript library, offline CLI, and 500k-row benchmark suite for privacy-first list deduplication, set comparison, strict RFC 4180 CSV column diffing, and unbiased Web Crypto (`crypto.getRandomValues`) randomization, team splitting, and Secret Santa draws—companion to the free browser tools at [listvaro.com](https://listvaro.com).
+> **Answer Capsule:** `client-list-bench` is a zero-dependency TypeScript library, offline CLI, and 500k-row benchmark suite for privacy-first list deduplication, set comparison, strict RFC 4180 CSV column diffing, and unbiased Web Crypto (`crypto.getRandomValues`) randomization, team splitting, and Secret Santa draws—open-source benchmark companion to [Listvaro](https://listvaro.com), a privacy-first B2B Email, Lead & CSV Data Studio.
 
 ---
 
@@ -30,14 +30,14 @@ Measured on **Node.js v24.22.3** (`darwin arm64`, Apple M4, 10 cores, 32 GB RAM)
 
 ## 2. How It Compares: Local CLI vs. Client-Side Web vs. Server Upload vs. Excel
 
-| Dimension | `client-list-bench` (CLI / TS Library) | [listvaro.com](https://listvaro.com) (100% Client-Side Web) | Traditional Server-Upload Tools | Excel `VLOOKUP` / `XLOOKUP` |
+| Dimension | `client-list-bench` (CLI / TS Library) | [listvaro.com](https://listvaro.com) (Privacy-First B2B Data Studio) | Traditional Server-Upload Tools | Excel `VLOOKUP` / `XLOOKUP` |
 |---|---|---|---|---|
-| **Data leaves your device?** | Never (100% offline local execution) | Never (runs in browser memory) | Yes (uploaded to remote servers) | No (local), but heavy on RAM |
-| **Login / Paywall** | None (MIT open source) | None (free, no sign-up) | Often gated or rate-limited | Paid license / desktop install |
-| **RFC 4180 multiline CSV quotes** | Strict state-machine streaming parser | Supported in browser utilities | Frequently breaks on naive `split(",")` | Locale-dependent delimiter quirks |
-| **Randomization entropy** | Rejection-sampled Web Crypto CSPRNG | Browser `crypto.getRandomValues` | Opaque server PRNG / `Math.random()` | Non-cryptographic `RAND()` |
-| **500k-row diff ergonomics** | ~211 ms CLI / CI automation | Instant paste & copy for daily lists | Upload timeouts / file size caps | UI freezes & volatile recalculation |
-| **Best suited for** | Pipelines, scripts, Node/TS apps, audits | One-click browser workflows without setup | Rarely advisable for PII/emails | Ad-hoc financial spreadsheets |
+| **Data leaves your device?** | Never (100% offline local execution) | Local-first in browser memory (opt-in Live MX / AI / MCP) | Yes (uploaded to remote servers) | No (local), but heavy on RAM |
+| **Login / Paywall** | None (MIT open source) | Free local tools (no sign-up); optional Pro/Credits for Live MX & AI | Often gated or rate-limited | Paid license / desktop install |
+| **RFC 4180 multiline CSV quotes** | Strict state-machine streaming parser | Supported across CSV Validator, Splitter, Merger & Diff Studio | Frequently breaks on naive `split(",")` | Locale-dependent delimiter quirks |
+| **Randomization entropy** | Rejection-sampled Web Crypto CSPRNG | Local deterministic cleaning + CRM schema normalization | Opaque server PRNG / `Math.random()` | Non-cryptographic `RAND()` |
+| **500k-row diff ergonomics** | ~211 ms CLI / CI automation | Instant browser paste/drop + Hosted MCP server for AI agents | Upload timeouts / file size caps | UI freezes & volatile recalculation |
+| **Best suited for** | Pipelines, scripts, Node/TS apps, audits | One-click B2B email, lead & CSV workflows in the browser | Rarely advisable for PII/emails | Ad-hoc financial spreadsheets |
 
 ---
 
@@ -163,19 +163,17 @@ const santa = drawSecretSanta(["Alice", "Bob", "Carol", "Dave"], {
 
 ---
 
-## 4. Modules & Free Browser Equivalents on Listvaro
+## 4. Modules & Browser Equivalents on Listvaro
 
-Need to clean or compare a list right now without opening a terminal? Every core module has a free, no-login, 100% client-side browser companion on [listvaro.com](https://listvaro.com):
+Need to clean, dedupe, validate, or diff B2B email and CSV files right now without opening a terminal? Core list & CSV modules have free, no-login, browser-first counterparts in the [Listvaro B2B Email, Lead & CSV Data Studio](https://listvaro.com) (plus an optional Hosted MCP server for AI agents):
 
-| Module / Function | Capability | Free Browser Tool on Listvaro |
+| Module / Function | Capability | Browser Studio Tool on Listvaro |
 |---|---|---|
-| `src/dedupe.ts` (`dedupeList`) | Order-preserving dedupe, trim, case-folding, duplicate frequency map | [Remove Duplicates](https://listvaro.com/remove-duplicates) |
-| `src/compare.ts` (`compareLists`) | Intersection, A-only, B-only, union, symmetric diff, Jaccard similarity | [Compare Two Lists](https://listvaro.com/compare-two-lists) |
-| `src/csv-diff.ts` (`parseCsv` / `parseCsvRfc4180`, `compareCsvColumns`) | Strict RFC 4180 streaming CSV parser & column-level email/SKU diff | [Compare Two Lists](https://listvaro.com/compare-two-lists) · [List to Comma Separated](https://listvaro.com/list-to-comma-separated) |
-| `src/clean-sort.ts` (`cleanAndSortList`) | Bullet/number stripping, whitespace cleanup, dedupe, and natural A–Z/Z–A sorting | [Alphabetize List](https://listvaro.com/alphabetize-list) · [Number List](https://listvaro.com/number-list) · [Line Counter](https://listvaro.com/line-counter) |
-| `src/randomizer.ts` (`shuffleCsprng`) | Unbiased Fisher-Yates shuffle via `crypto.getRandomValues` | [List Randomizer](https://listvaro.com/list-randomizer) |
-| `src/randomizer.ts` (`splitIntoTeams` / `splitRandomTeams`) | Balanced CSPRNG team assignment by team count or max size | [Random Team Generator](https://listvaro.com/random-team-generator) · [Random Pair Generator](https://listvaro.com/random-pair-generator) |
-| `src/randomizer.ts` (`drawSecretSanta`) | Derangement solver (no self-draws) with directed & mutual exclusions | [Secret Santa Generator](https://listvaro.com/secret-santa-generator) |
+| `src/dedupe.ts` (`dedupeList`) | Order-preserving dedupe, trim, case-folding, duplicate frequency map | [Email List Cleaner](https://listvaro.com/email-list-cleaner) · [Email Extractor](https://listvaro.com/email-extractor) |
+| `src/compare.ts` (`compareLists`) | Intersection, A-only, B-only, union, symmetric diff, Jaccard similarity | [Compare CSV Files](https://listvaro.com/compare-csv-files) |
+| `src/csv-diff.ts` (`parseCsv` / `parseCsvRfc4180`, `compareCsvColumns`) | Strict RFC 4180 streaming CSV parser & column-level email/SKU diff | [Compare CSV Files](https://listvaro.com/compare-csv-files) · [CSV Validator](https://listvaro.com/csv-validator) · [Merge CSV Files](https://listvaro.com/merge-csv-files) · [CSV Splitter](https://listvaro.com/csv-splitter) |
+| `src/clean-sort.ts` (`cleanAndSortList`) | Bullet/number stripping, whitespace cleanup, dedupe, and natural A–Z/Z–A sorting | [Email List Cleaner](https://listvaro.com/email-list-cleaner) · [AI Data Cleaner](https://listvaro.com/ai-data-cleaner) |
+| `src/randomizer.ts` (`shuffleCsprng`, `splitIntoTeams`, `drawSecretSanta`) | Unbiased CSPRNG Fisher-Yates shuffle, balanced teams, and constrained Secret Santa solver | Standalone offline CLI / TypeScript library (part of `client-list-bench`) |
 
 ---
 
@@ -202,6 +200,6 @@ node --expose-gc bench/run-bench.mjs --sizes 10000,100000,500000 --runs 3 --json
 
 - **CSV Grammar Specification:** [RFC 4180 — Common Format and MIME Type for Comma-Separated Values (CSV) Files](https://datatracker.ietf.org/doc/html/rfc4180) (IETF)
 - **Cryptographic Randomness API:** [MDN Web Docs — `Crypto.getRandomValues()`](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-- **Companion Privacy-First Browser Suite:** [Listvaro (`https://listvaro.com`)](https://listvaro.com)
+- **Companion Privacy-First B2B Data Studio:** [Listvaro (`https://listvaro.com`)](https://listvaro.com)
 
 Licensed under the [MIT License](LICENSE).
